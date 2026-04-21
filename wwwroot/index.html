@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Hollow Crescent Prism · Volume Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-1: #f4eeff;
+    --bg-2: #e9defc;
+    --card: #ffffff;
+    --ink: #2c1f4a;
+    --muted: #6c5b8a;
+    --lav-1: #9b7ed8;
+    --lav-2: #7a5fc4;
+    --lav-3: #5d3fb1;
+    --accent: #c5b3f0;
+    --line: #ded1f4;
+    --shadow: 0 30px 60px -30px rgba(93, 63, 177, .35),
+              0 8px 20px -10px rgba(93, 63, 177, .25);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #d9c5ff 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #efe2ff 0%, transparent 55%),
+      linear-gradient(180deg, var(--bg-1), var(--bg-2));
+    padding: 48px 24px;
+  }
+
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+  header .eyebrow {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--lav-3);
+    background: rgba(155, 126, 216, .15);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  header h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.05;
+    margin: 18px 0 10px;
+    color: var(--ink);
+  }
+  header p {
+    color: var(--muted);
+    max-width: 620px;
+    margin: 0 auto;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 28px;
+  }
+  @media (max-width: 880px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 32px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(155, 126, 216, .15);
+  }
+
+  .card h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 22px;
+    margin: 0 0 4px;
+  }
+  .card .sub {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 22px;
+  }
+
+  .field {
+    display: block;
+    margin-bottom: 16px;
+  }
+  .field label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field label .hint { color: var(--lav-2); font-weight: 600; }
+  .field input {
+    width: 100%;
+    padding: 13px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #fbfaff;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .field input:focus {
+    outline: none;
+    border-color: var(--lav-1);
+    box-shadow: 0 0 0 4px rgba(155, 126, 216, .2);
+  }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  button.go {
+    width: 100%;
+    margin-top: 8px;
+    padding: 14px 20px;
+    border: 0;
+    border-radius: 14px;
+    font: 600 15px 'Inter', sans-serif;
+    color: white;
+    background: linear-gradient(135deg, var(--lav-1), var(--lav-3));
+    cursor: pointer;
+    box-shadow: 0 12px 24px -10px rgba(93, 63, 177, .55);
+    transition: transform .12s, box-shadow .12s;
+  }
+  button.go:hover { transform: translateY(-1px); box-shadow: 0 16px 28px -10px rgba(93, 63, 177, .7); }
+  button.go:active { transform: translateY(0); }
+
+  .results {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .figure {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 220px;
+    margin-bottom: 18px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f7f1ff, #ece1fb);
+    border: 1px dashed var(--accent);
+  }
+
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stat {
+    background: #faf6ff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+  }
+  .stat .k {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .12em;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .stat .v {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--lav-3);
+    margin-top: 4px;
+    word-break: break-word;
+  }
+  .stat.big {
+    grid-column: span 2;
+    background: linear-gradient(135deg, var(--lav-1), var(--lav-3));
+    border: none;
+  }
+  .stat.big .k { color: rgba(255,255,255,.85); }
+  .stat.big .v { color: white; font-size: 30px; }
+
+  .err {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: #fde7ee;
+    color: #8a1c3b;
+    border-radius: 10px;
+    font-size: 14px;
+    display: none;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 40px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">Geometry · .NET 10</span>
+      <h1>Hollow Crescent Prism Calculator</h1>
+      <p>A crescent (lune) cross-section, hollowed out with a uniform wall, then extruded into a prism. Enter the dimensions and the C# backend will work out the volume.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Dimensions</h2>
+        <p class="sub">All values in the same unit (e.g. centimetres).</p>
+
+        <form id="f">
+          <div class="row">
+            <div class="field">
+              <label>Outer radius R₁ <span class="hint">large arc</span></label>
+              <input type="number" step="any" name="outerRadius" value="10" required />
+            </div>
+            <div class="field">
+              <label>Cutting radius r₁ <span class="hint">inner arc</span></label>
+              <input type="number" step="any" name="cuttingRadius" value="8" required />
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="field">
+              <label>Center distance d <span class="hint">between arcs</span></label>
+              <input type="number" step="any" name="centerDistance" value="6" required />
+            </div>
+            <div class="field">
+              <label>Wall thickness t <span class="hint">shell depth</span></label>
+              <input type="number" step="any" name="wallThickness" value="1" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Length L <span class="hint">along axis</span></label>
+            <input type="number" step="any" name="length" value="50" required />
+          </div>
+
+          <button class="go" type="submit">Calculate volume</button>
+          <div id="err" class="err"></div>
+        </form>
+      </section>
+
+      <section class="card results">
+        <div>
+          <h2>Result</h2>
+          <p class="sub">Live preview of the cross-section.</p>
+          <div class="figure">
+            <svg id="diagram" width="280" height="200" viewBox="-100 -70 200 140"></svg>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat big">
+            <div class="k">Volume (V)</div>
+            <div class="v" id="r-volume">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">Cross-section</div>
+            <div class="v" id="r-cs">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">Surface (≈)</div>
+            <div class="v" id="r-sa">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">Outer crescent</div>
+            <div class="v" id="r-oa">—</div>
+          </div>
+          <div class="stat">
+            <div class="k">Inner crescent</div>
+            <div class="v" id="r-ia">—</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>Built with ASP.NET Core · Lavender edition</footer>
+  </div>
+
+<script>
+  const form = document.getElementById('f');
+  const errBox = document.getElementById('err');
+
+  function fmt(n) {
+    if (n === null || n === undefined || isNaN(n)) return '—';
+    if (Math.abs(n) >= 10000) return n.toExponential(3);
+    return Number(n).toLocaleString(undefined, { maximumFractionDigits: 4 });
+  }
+
+  function drawDiagram(R, r, d, t) {
+    const svg = document.getElementById('diagram');
+    svg.innerHTML = '';
+    const max = Math.max(R, r) + d;
+    const scale = 70 / max;
+    const cx1 = -d * scale / 2;
+    const cx2 =  d * scale / 2;
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const defs = document.createElementNS(ns, 'defs');
+    defs.innerHTML = `
+      <mask id="lune">
+        <rect x="-100" y="-70" width="200" height="140" fill="black"/>
+        <circle cx="${cx1}" cy="0" r="${R*scale}" fill="white"/>
+        <circle cx="${cx2}" cy="0" r="${r*scale}" fill="black"/>
+      </mask>
+      <mask id="hole">
+        <rect x="-100" y="-70" width="200" height="140" fill="black"/>
+        <circle cx="${cx1}" cy="0" r="${(R-t)*scale}" fill="white"/>
+        <circle cx="${cx2}" cy="0" r="${(r+t)*scale}" fill="black"/>
+      </mask>
+      <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+        <stop offset="0%" stop-color="#9b7ed8"/>
+        <stop offset="100%" stop-color="#5d3fb1"/>
+      </linearGradient>`;
+    svg.appendChild(defs);
+
+    const outer = document.createElementNS(ns, 'rect');
+    outer.setAttribute('x', -100); outer.setAttribute('y', -70);
+    outer.setAttribute('width', 200); outer.setAttribute('height', 140);
+    outer.setAttribute('fill', 'url(#g)');
+    outer.setAttribute('mask', 'url(#lune)');
+    svg.appendChild(outer);
+
+    const inner = document.createElementNS(ns, 'rect');
+    inner.setAttribute('x', -100); inner.setAttribute('y', -70);
+    inner.setAttribute('width', 200); inner.setAttribute('height', 140);
+    inner.setAttribute('fill', '#f7f1ff');
+    inner.setAttribute('mask', 'url(#hole)');
+    svg.appendChild(inner);
+  }
+
+  // initial diagram
+  drawDiagram(10, 8, 6, 1);
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errBox.style.display = 'none';
+    const data = Object.fromEntries(new FormData(form));
+    const payload = {};
+    for (const k in data) payload[k] = parseFloat(data[k]);
+
+    drawDiagram(payload.outerRadius, payload.cuttingRadius,
+                payload.centerDistance, payload.wallThickness);
+
+    try {
+      const res = await fetch('/api/calculate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Calculation failed.');
+
+      document.getElementById('r-volume').textContent = fmt(json.volume) + ' u³';
+      document.getElementById('r-cs').textContent     = fmt(json.crossSectionArea) + ' u²';
+      document.getElementById('r-sa').textContent     = fmt(json.surfaceAreaApprox) + ' u²';
+      document.getElementById('r-oa').textContent     = fmt(json.outerCrescentArea) + ' u²';
+      document.getElementById('r-ia').textContent     = fmt(json.innerCrescentArea) + ' u²';
+    } catch (err) {
+      errBox.textContent = err.message;
+      errBox.style.display = 'block';
+    }
+  });
+</script>
+</body>
+</html>
